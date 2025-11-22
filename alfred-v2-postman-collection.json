@@ -1,0 +1,654 @@
+{
+  "info": {
+    "name": "Alfred v2 Multi-Agent API",
+    "description": "Complete API collection for Alfred v2 with single and multi-agent workflows",
+    "version": "2.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "test-user-123",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "test@example.com",
+      "type": "string"
+    },
+    {
+      "key": "conversationId",
+      "value": "conv-123",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Single Agent Flows",
+      "item": [
+        {
+          "name": "Simple Email Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"email\": \"{{userEmail}}\",\n  \"message\": \"Show me emails from this week\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Calendar Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a meeting tomorrow at 2 PM with John about project review\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a document titled 'Meeting Notes' with today's agenda\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Email Summary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Summarize all emails from Amazon this week\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Multi-Agent Flows",
+      "item": [
+        {
+          "name": "BigBasket Email Workflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Check all BigBasket emails from this month, summarize them, put it in a doc, and send it to my dad\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calendar & Document Integration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Check my calendar for tomorrow, create a meeting agenda document, and send it to all attendees\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Data Analysis Workflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Analyze my expense sheet, create a summary presentation, and schedule a meeting to discuss it\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Email Research & Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Find all emails about project Alpha, create a status report in a doc, and email it to the team\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Confirmation Flows",
+      "item": [
+        {
+          "name": "Confirm Email Send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"yes\",\n  \"confirmationData\": {\n    \"action\": \"send_email\",\n    \"draftId\": \"draft-123\",\n    \"to\": \"john@example.com\",\n    \"subject\": \"Meeting Summary\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "confirm"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Calendar Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"confirm\",\n  \"confirmationData\": {\n    \"action\": \"confirm_create_event\",\n    \"summary\": \"Team Meeting\",\n    \"startTime\": \"2024-01-20T14:00:00Z\",\n    \"endTime\": \"2024-01-20T15:00:00Z\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "confirm"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Document Creation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"proceed\",\n  \"confirmationData\": {\n    \"action\": \"confirm_create_doc\",\n    \"title\": \"Meeting Notes\",\n    \"content\": \"Meeting agenda and notes...\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "confirm"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Workflow Management",
+      "item": [
+        {
+          "name": "Get Workflow Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/workflow/status/workflow-abc-123",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "workflow", "status", "workflow-abc-123"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Workflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"workflow-abc-123\",\n  \"confirmed\": true,\n  \"userId\": \"{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/workflow/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "workflow", "confirm"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Workflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"workflow-abc-123\",\n  \"confirmed\": false,\n  \"userId\": \"{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/workflow/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "workflow", "confirm"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Service-Specific Operations",
+      "item": [
+        {
+          "name": "Gmail Operations",
+          "item": [
+            {
+              "name": "Search Emails",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Search for emails from bigbasket.com in the last 30 days\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Draft Email",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Draft an email to john@example.com about tomorrow's meeting\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Send Email",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Send an email to team@example.com with the subject 'Weekly Update' and body 'Here is this week's update...'\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Calendar Operations",
+          "item": [
+            {
+              "name": "List Events",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Show me my calendar for tomorrow\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Event",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Schedule a meeting with Sarah at 3 PM tomorrow for project review\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Find Available Time",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Find a 1-hour slot available for me and john@example.com this week\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Document Operations",
+          "item": [
+            {
+              "name": "Create Document",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a document titled 'Project Status Report' with a summary of current progress\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Document",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Update the document with ID 'doc-123' by adding today's meeting notes\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Spreadsheet Operations",
+          "item": [
+            {
+              "name": "Create Spreadsheet",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a spreadsheet for tracking project expenses\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Analyze Spreadsheet",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Analyze the expense spreadsheet and provide a summary of spending patterns\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Presentation Operations",
+          "item": [
+            {
+              "name": "Create Presentation",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a presentation for quarterly business review\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Presentation",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Update the presentation with latest financial data\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

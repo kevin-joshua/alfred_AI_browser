@@ -1,0 +1,1988 @@
+{
+  "info": {
+    "name": "Alfred v2 - Comprehensive API Collection",
+    "description": "Complete and thorough API collection for Alfred v2 Google Workspace Assistant with all endpoints, comprehensive documentation, automated testing, and proper authentication flow.",
+    "version": "2.1.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "alfred-v2-comprehensive-collection"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "description": "Base URL for Alfred v2 API (default port 8000)",
+      "type": "string"
+    },
+    {
+      "key": "productionUrl",
+      "value": "https://api.example.com",
+      "description": "Production URL for Alfred v2 API",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "test-user-123",
+      "description": "Test user ID for API calls",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "test@example.com",
+      "description": "Test user email for API calls",
+      "type": "string"
+    },
+    {
+      "key": "conversationId",
+      "value": "",
+      "description": "Conversation ID for maintaining chat context",
+      "type": "string"
+    },
+    {
+      "key": "workflowId",
+      "value": "",
+      "description": "Workflow ID for multi-agent operations",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "Google OAuth access token",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "description": "Google OAuth refresh token",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Global pre-request script for Alfred v2 API",
+          "",
+          "// Generate unique conversation ID if not set",
+          "if (!pm.collectionVariables.get('conversationId')) {",
+          "    pm.collectionVariables.set('conversationId', 'conv-' + Math.random().toString(36).substr(2, 9));",
+          "}",
+          "",
+          "// Log request details for debugging",
+          "console.log('Request:', {",
+          "    method: pm.request.method,",
+          "    url: pm.request.url.toString(),",
+          "    userId: pm.collectionVariables.get('userId'),",
+          "    conversationId: pm.collectionVariables.get('conversationId')",
+          "});",
+          "",
+          "// Set timestamp for performance tracking",
+          "pm.collectionVariables.set('requestStartTime', Date.now());"
+        ],
+        "type": "text/javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "// Global test script for Alfred v2 API",
+          "",
+          "// Calculate response time",
+          "const startTime = pm.collectionVariables.get('requestStartTime');",
+          "const responseTime = Date.now() - startTime;",
+          "console.log('Response time:', responseTime + 'ms');",
+          "",
+          "// Basic response validation",
+          "pm.test('Response time is acceptable', function () {",
+          "    pm.expect(responseTime).to.be.below(30000); // 30 seconds max",
+          "});",
+          "",
+          "pm.test('Response has valid status code', function () {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 401, 500]);",
+          "});",
+          "",
+          "// Content type validation for JSON responses",
+          "if (pm.response.headers.get('Content-Type') && pm.response.headers.get('Content-Type').includes('application/json')) {",
+          "    pm.test('Response is valid JSON', function () {",
+          "        pm.response.to.have.jsonBody();",
+          "    });",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "description": "Authentication endpoints for Google OAuth integration",
+      "item": [
+        {
+          "name": "Initiate Google OAuth Login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Initiates Google OAuth 2.0 authentication flow. This endpoint will redirect to Google's authorization server.\n\n**Flow:**\n1. User visits this endpoint\n2. Gets redirected to Google OAuth consent screen\n3. After consent, Google redirects to `/auth/callback`\n4. System processes tokens and redirects to frontend\n\n**Note:** This endpoint returns a 302 redirect, not JSON data."
+          },
+          "response": [
+            {
+              "name": "Successful Redirect",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "Found",
+              "code": 302,
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "https://accounts.google.com/oauth/authorize?client_id=..."
+                }
+              ],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Redirects to Google OAuth', function () {",
+                  "    pm.expect(pm.response.code).to.equal(302);",
+                  "});",
+                  "",
+                  "pm.test('Has Location header', function () {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.include('accounts.google.com');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "OAuth Callback Handler",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/callback?code=4/0AX4XfWhAbCdEfGhIjKlMnOpQrStUvWxYz&scope=email%20profile%20https://www.googleapis.com/auth/gmail.readonly",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "callback"],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "4/0AX4XfWhAbCdEfGhIjKlMnOpQrStUvWxYz",
+                  "description": "Authorization code from Google OAuth"
+                },
+                {
+                  "key": "scope",
+                  "value": "email%20profile%20https://www.googleapis.com/auth/gmail.readonly",
+                  "description": "Granted OAuth scopes"
+                }
+              ]
+            },
+            "description": "Handles the OAuth callback from Google. Exchanges authorization code for access tokens.\n\n**Parameters:**\n- `code` (required): Authorization code from Google\n- `scope` (optional): Granted OAuth scopes\n\n**Process:**\n1. Exchanges code for access and refresh tokens\n2. Fetches user profile from Google\n3. Creates or updates user in Supabase\n4. Redirects to frontend with user credentials\n\n**Note:** This is typically called by Google, not directly by clients."
+          },
+          "response": [
+            {
+              "name": "Successful Authentication",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/callback?code=sample_code",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "callback"],
+                  "query": [
+                    {
+                      "key": "code",
+                      "value": "sample_code"
+                    }
+                  ]
+                }
+              },
+              "status": "Found",
+              "code": 302,
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "http://localhost:3000/?userId=user-123&email=user@example.com"
+                }
+              ],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Successful callback processing', function () {",
+                  "    pm.expect(pm.response.code).to.equal(302);",
+                  "});",
+                  "",
+                  "pm.test('Redirects to frontend with user data', function () {",
+                  "    const location = pm.response.headers.get('Location');",
+                  "    pm.expect(location).to.include('userId=');",
+                  "    pm.expect(location).to.include('email=');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Authentication Error Page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/error?message=Authentication failed",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "error"],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "Authentication failed",
+                  "description": "Error message to display"
+                }
+              ]
+            },
+            "description": "Displays an authentication error page with the provided error message.\n\n**Parameters:**\n- `message` (required): Error message to display to user\n\n**Returns:** HTML error page with styling and retry option."
+          },
+          "response": [
+            {
+              "name": "Error Page Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/error?message=Authentication failed",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "error"],
+                  "query": [
+                    {
+                      "key": "message",
+                      "value": "Authentication failed"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/html"
+                }
+              ],
+              "body": "<html><head><title>Authentication Error</title></head><body>...</body></html>"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns HTML error page', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+                  "});",
+                  "",
+                  "pm.test('Contains error message', function () {",
+                  "    pm.expect(pm.response.text()).to.include('Authentication Error');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "💬 Chat & Messaging",
+      "description": "Core chat endpoints for single and multi-agent interactions",
+      "item": [
+        {
+          "name": "Send Chat Message (Main Endpoint)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"email\": \"{{userEmail}}\",\n  \"message\": \"Show me emails from this week\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Main chat endpoint that automatically determines whether to use single-agent or multi-agent flow based on request complexity.\n\n**Request Body:**\n- `userId` (conditional): User identifier (required if email not provided)\n- `email` (conditional): User email (required if userId not provided) \n- `message` (required): User's message/request\n- `conversationId` (optional): For maintaining chat context\n- `confirmationData` (optional): For handling confirmations\n\n**Response Types:**\n- **Single Agent:** Direct response with requested data\n- **Multi Agent:** May include confirmation requirements for sensitive operations\n\n**Common Use Cases:**\n- Simple queries: \"Show me emails from today\"\n- Complex workflows: \"Find emails, summarize them, create a doc, and send to John\""
+          },
+          "response": [
+            {
+              "name": "Single Agent Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"test-user-123\",\n  \"message\": \"Show me emails from this week\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"I found 5 emails from this week, Master Smith.\",\n  \"emails\": [\n    {\n      \"id\": \"msg-123\",\n      \"subject\": \"Weekly Report\",\n      \"from\": \"team@company.com\",\n      \"date\": \"2024-01-15\",\n      \"snippet\": \"Here's the weekly summary...\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Multi Agent with Confirmation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"test-user-123\",\n  \"message\": \"Find BigBasket emails, summarize them, create a doc, and send to dad\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/message",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "message"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"I've found 3 BigBasket emails and prepared a summary. Would you like me to create a document with this content?\",\n  \"confirmationRequired\": true,\n  \"confirmationData\": {\n    \"message\": \"Would you like to create this document?\",\n    \"preview\": {\n      \"title\": \"BigBasket Orders Summary - January 2024\",\n      \"content\": \"Summary of 3 orders totaling $127.45...\",\n      \"documentId\": \"temp-doc-123\"\n    },\n    \"action\": \"confirm_create_doc\"\n  },\n  \"workflowId\": \"workflow-abc-123\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Ensure we have user identification",
+                  "const userId = pm.collectionVariables.get('userId');",
+                  "const userEmail = pm.collectionVariables.get('userEmail');",
+                  "",
+                  "if (!userId && !userEmail) {",
+                  "    throw new Error('Either userId or userEmail must be set in collection variables');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Successful response', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has required fields', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('response');",
+                  "});",
+                  "",
+                  "pm.test('Extract workflow ID if present', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.workflowId) {",
+                  "        pm.collectionVariables.set('workflowId', jsonData.workflowId);",
+                  "        console.log('Workflow ID saved:', jsonData.workflowId);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Handle confirmation requirements', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.confirmationRequired) {",
+                  "        console.log('Confirmation required:', jsonData.confirmationData);",
+                  "        pm.expect(jsonData).to.have.property('confirmationData');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send Chat Request (Alternative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"email\": \"{{userEmail}}\",\n  \"message\": \"Create a calendar event for team meeting tomorrow at 2 PM\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/request",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "request"]
+            },
+            "description": "Alternative chat endpoint that uses a different internal processing method (`handleChat` vs `processMessage`).\n\n**Request Body:** Same as `/chat/message`\n\n**Use Cases:**\n- Alternative processing pipeline\n- Backward compatibility\n- Different routing logic\n\n**Note:** This endpoint may have slightly different behavior in terms of agent selection and workflow orchestration."
+          },
+          "response": [
+            {
+              "name": "Calendar Event Creation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"test-user-123\",\n  \"message\": \"Create a calendar event for team meeting tomorrow at 2 PM\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/request",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "request"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"I'll create a team meeting for tomorrow at 2 PM. Please confirm the details:\",\n  \"calendar\": {\n    \"summary\": \"Team Meeting\",\n    \"start\": {\n      \"dateTime\": \"2024-01-16T14:00:00\",\n      \"timeZone\": \"America/New_York\"\n    },\n    \"end\": {\n      \"dateTime\": \"2024-01-16T15:00:00\",\n      \"timeZone\": \"America/New_York\"\n    }\n  },\n  \"confirmationRequired\": true\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Successful response', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test('Response structure is valid', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('response');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm Action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"workflowId\": \"{{workflowId}}\",\n  \"approved\": true,\n  \"confirmationData\": {\n    \"action\": \"confirm_create_doc\",\n    \"documentId\": \"temp-doc-123\",\n    \"title\": \"BigBasket Orders Summary\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "confirm"]
+            },
+            "description": "Confirms or cancels pending actions that require user approval.\n\n**Request Body:**\n- `userId` (required): User identifier\n- `workflowId` (optional): Workflow identifier if part of multi-agent flow\n- `approved` (required): Boolean indicating approval/cancellation\n- `confirmationData` (required): Original confirmation data from the action request\n\n**Actions Requiring Confirmation:**\n- Sending emails\n- Creating/updating calendar events\n- Creating/modifying documents\n- Any operation that makes permanent changes\n\n**Flow:**\n1. User receives confirmation request from chat endpoint\n2. User reviews preview/details\n3. User calls this endpoint with approval decision\n4. System executes or cancels the action"
+          },
+          "response": [
+            {
+              "name": "Action Confirmed and Executed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"test-user-123\",\n  \"approved\": true,\n  \"confirmationData\": {\n    \"action\": \"confirm_create_doc\",\n    \"documentId\": \"temp-doc-123\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/confirm",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "confirm"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"Document created successfully, Master Smith.\",\n  \"document\": {\n    \"id\": \"doc-123\",\n    \"url\": \"https://docs.google.com/document/d/doc-123/edit\",\n    \"title\": \"BigBasket Orders Summary\"\n  }\n}"
+            },
+            {
+              "name": "Action Cancelled",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"test-user-123\",\n  \"approved\": false,\n  \"confirmationData\": {}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/confirm",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "confirm"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"Action cancelled as requested.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Validate that we have required confirmation data",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "if (requestBody.approved && !requestBody.confirmationData) {",
+                  "    console.warn('Approved action without confirmation data may fail');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Confirmation processed successfully', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains confirmation result', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('response');",
+                  "    pm.expect(jsonData.response).to.be.a('string');",
+                  "});",
+                  "",
+                  "pm.test('Check for created resources', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.document) {",
+                  "        pm.expect(jsonData.document).to.have.property('id');",
+                  "        pm.expect(jsonData.document).to.have.property('url');",
+                  "        console.log('Document created:', jsonData.document);",
+                  "    }",
+                  "    if (jsonData.email) {",
+                  "        console.log('Email sent:', jsonData.email);",
+                  "    }",
+                  "    if (jsonData.calendar) {",
+                  "        console.log('Calendar event created:', jsonData.calendar);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🔄 Workflow Management",
+      "description": "Endpoints for managing multi-agent workflows and orchestration",
+      "item": [
+        {
+          "name": "Get Workflow Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/workflow/status/{{workflowId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "workflow", "status", "{{workflowId}}"]
+            },
+            "description": "Retrieves the current status of a multi-agent workflow.\n\n**Path Parameters:**\n- `workflowId` (required): The unique identifier of the workflow\n\n**Response Information:**\n- Current workflow status (running, paused, completed, failed)\n- Completed steps\n- Current step being executed\n- Failed steps (if any)\n- Pending confirmations\n- Step execution details\n\n**Use Cases:**\n- Monitoring long-running workflows\n- Debugging workflow issues\n- Checking for pending confirmations\n- Understanding workflow progress"
+          },
+          "response": [
+            {
+              "name": "Running Workflow with Pending Confirmation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/workflow/status/workflow-abc-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "workflow", "status", "workflow-abc-123"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"workflowId\": \"workflow-abc-123\",\n  \"status\": \"paused\",\n  \"currentStep\": \"step-2\",\n  \"completedSteps\": [\"step-0\", \"step-1\"],\n  \"failedSteps\": [],\n  \"confirmationPending\": {\n    \"stepId\": \"step-2\",\n    \"message\": \"Would you like to send this email?\",\n    \"preview\": {\n      \"to\": \"dad@example.com\",\n      \"subject\": \"BigBasket Orders Summary\",\n      \"body\": \"Hi Dad, here's the summary of my BigBasket orders...\"\n    },\n    \"action\": \"send_email\"\n  },\n  \"totalSteps\": 4,\n  \"startTime\": \"2024-01-15T10:30:00Z\",\n  \"lastUpdated\": \"2024-01-15T10:32:15Z\"\n}"
+            },
+            {
+              "name": "Completed Workflow",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/workflow/status/workflow-def-456",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "workflow", "status", "workflow-def-456"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"workflowId\": \"workflow-def-456\",\n  \"status\": \"completed\",\n  \"currentStep\": null,\n  \"completedSteps\": [\"step-0\", \"step-1\", \"step-2\"],\n  \"failedSteps\": [],\n  \"confirmationPending\": null,\n  \"totalSteps\": 3,\n  \"startTime\": \"2024-01-15T09:00:00Z\",\n  \"completedTime\": \"2024-01-15T09:05:30Z\",\n  \"results\": {\n    \"documentsCreated\": 1,\n    \"emailsSent\": 1,\n    \"eventsCreated\": 0\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Validate workflow ID is set",
+                  "const workflowId = pm.collectionVariables.get('workflowId');",
+                  "if (!workflowId) {",
+                  "    throw new Error('workflowId must be set in collection variables. Run a chat message that creates a workflow first.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Workflow status retrieved successfully', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains workflow details', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('workflowId');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('completedSteps');",
+                  "});",
+                  "",
+                  "pm.test('Workflow status is valid', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const validStatuses = ['running', 'paused', 'completed', 'failed'];",
+                  "    pm.expect(validStatuses).to.include(jsonData.status);",
+                  "});",
+                  "",
+                  "pm.test('Check for pending confirmations', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.confirmationPending) {",
+                  "        console.log('Confirmation pending:', jsonData.confirmationPending);",
+                  "        pm.expect(jsonData.confirmationPending).to.have.property('stepId');",
+                  "        pm.expect(jsonData.confirmationPending).to.have.property('message');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm Workflow Step",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"{{workflowId}}\",\n  \"confirmed\": true,\n  \"userId\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/workflow/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "workflow", "confirm"]
+            },
+            "description": "Confirms or cancels a paused workflow step that requires user approval.\n\n**Request Body:**\n- `workflowId` (required): The unique identifier of the workflow\n- `confirmed` (required): Boolean indicating approval (true) or cancellation (false)\n- `userId` (required): User identifier for authorization\n\n**Workflow Actions:**\n- If `confirmed: true`: Resumes workflow execution from paused step\n- If `confirmed: false`: Cancels the current step and may terminate workflow\n\n**Response:**\n- Confirmation of action taken\n- Updated workflow status\n- Next steps (if workflow continues)\n\n**Use Cases:**\n- Approving email sends\n- Confirming calendar event creation\n- Authorizing document modifications\n- Proceeding with sensitive operations"
+          },
+          "response": [
+            {
+              "name": "Workflow Confirmed and Resumed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"workflowId\": \"workflow-abc-123\",\n  \"confirmed\": true,\n  \"userId\": \"test-user-123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/workflow/confirm",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "workflow", "confirm"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"Workflow confirmed and resumed. Proceeding with email send.\",\n  \"workflowStatus\": \"running\",\n  \"nextStep\": \"step-3\",\n  \"message\": \"Email sent successfully to dad@example.com\"\n}"
+            },
+            {
+              "name": "Workflow Cancelled",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"workflowId\": \"workflow-abc-123\",\n  \"confirmed\": false,\n  \"userId\": \"test-user-123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/workflow/confirm",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "workflow", "confirm"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"Workflow step cancelled. The email was not sent.\",\n  \"workflowStatus\": \"cancelled\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Validate required fields",
+                  "const workflowId = pm.collectionVariables.get('workflowId');",
+                  "const userId = pm.collectionVariables.get('userId');",
+                  "",
+                  "if (!workflowId) {",
+                  "    throw new Error('workflowId must be set in collection variables');",
+                  "}",
+                  "if (!userId) {",
+                  "    throw new Error('userId must be set in collection variables');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Workflow confirmation processed', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains confirmation result', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('response');",
+                  "});",
+                  "",
+                  "pm.test('Workflow status updated', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.workflowStatus) {",
+                  "        const validStatuses = ['running', 'completed', 'cancelled', 'failed'];",
+                  "        pm.expect(validStatuses).to.include(jsonData.workflowStatus);",
+                  "        console.log('Workflow status:', jsonData.workflowStatus);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Workflow Content",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"{{workflowId}}\",\n  \"stepId\": \"step-2\",\n  \"userId\": \"{{userId}}\",\n  \"updatedContent\": {\n    \"type\": \"email\",\n    \"subject\": \"Updated: BigBasket Orders Summary\",\n    \"body\": \"Hi Dad,\\n\\nHere's the updated summary of my BigBasket orders from this month:\\n\\n- Order #12345: Fresh vegetables - $45.50\\n- Order #12346: Fruits and dairy - $32.75\\n- Order #12347: Pantry items - $49.20\\n\\nTotal: $127.45\\n\\nBest regards\",\n    \"to\": \"dad@example.com\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/workflow/update-content",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "workflow", "update-content"]
+            },
+            "description": "Updates the content of a specific workflow step before execution.\n\n**Request Body:**\n- `workflowId` (required): The unique identifier of the workflow\n- `stepId` (required): The identifier of the step to update\n- `userId` (required): User identifier for authorization\n- `updatedContent` (required): New content for the step\n\n**Content Types:**\n- **Email:** `{ type: 'email', subject, body, to, cc?, bcc? }`\n- **Calendar:** `{ type: 'calendar', summary, start, end, description?, location? }`\n- **Document:** `{ type: 'document', title, content, format? }`\n- **Spreadsheet:** `{ type: 'sheet', title, data, headers? }`\n\n**Use Cases:**\n- Modifying email content before sending\n- Updating calendar event details\n- Changing document title or content\n- Correcting data before processing\n\n**Note:** Step must be in a modifiable state (not yet executed)"
+          },
+          "response": [
+            {
+              "name": "Content Updated Successfully",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"workflowId\": \"workflow-abc-123\",\n  \"stepId\": \"step-2\",\n  \"userId\": \"test-user-123\",\n  \"updatedContent\": {\n    \"type\": \"email\",\n    \"subject\": \"Updated Subject\",\n    \"body\": \"Updated email body\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/workflow/update-content",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "workflow", "update-content"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"Step content updated successfully. The email has been modified with your changes.\",\n  \"updated\": true,\n  \"stepId\": \"step-2\",\n  \"preview\": {\n    \"type\": \"email\",\n    \"subject\": \"Updated: BigBasket Orders Summary\",\n    \"body\": \"Hi Dad,\\n\\nHere's the updated summary...\",\n    \"to\": \"dad@example.com\"\n  }\n}"
+            },
+            {
+              "name": "Step Not Found or Already Executed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"workflowId\": \"workflow-abc-123\",\n  \"stepId\": \"invalid-step\",\n  \"userId\": \"test-user-123\",\n  \"updatedContent\": {}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/chat/workflow/update-content",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["chat", "workflow", "update-content"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"response\": \"Unable to update step content. The step may not exist or has already been executed.\",\n  \"updated\": false,\n  \"stepFailed\": true\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Validate required fields",
+                  "const workflowId = pm.collectionVariables.get('workflowId');",
+                  "const userId = pm.collectionVariables.get('userId');",
+                  "",
+                  "if (!workflowId) {",
+                  "    throw new Error('workflowId must be set in collection variables');",
+                  "}",
+                  "if (!userId) {",
+                  "    throw new Error('userId must be set in collection variables');",
+                  "}",
+                  "",
+                  "// Validate request body has required fields",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "if (!requestBody.stepId) {",
+                  "    throw new Error('stepId is required in request body');",
+                  "}",
+                  "if (!requestBody.updatedContent) {",
+                  "    throw new Error('updatedContent is required in request body');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Response received', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "});",
+                  "",
+                  "pm.test('Response contains update status', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('response');",
+                  "    pm.expect(jsonData).to.have.property('updated');",
+                  "});",
+                  "",
+                  "pm.test('Handle successful update', function () {",
+                  "    if (pm.response.code === 200) {",
+                  "        const jsonData = pm.response.json();",
+                  "        if (jsonData.updated) {",
+                  "            console.log('Content updated for step:', jsonData.stepId);",
+                  "            if (jsonData.preview) {",
+                  "                console.log('Updated content preview:', jsonData.preview);",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Handle update failure', function () {",
+                  "    if (pm.response.code === 400) {",
+                  "        const jsonData = pm.response.json();",
+                  "        console.log('Update failed:', jsonData.response);",
+                  "        pm.expect(jsonData.updated).to.be.false;",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📧 Email Operations Examples",
+      "description": "Example requests for various email operations through the chat interface",
+      "item": [
+        {
+          "name": "Search Emails - Simple",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Show me emails from this week\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Simple email search operation using natural language.\n\n**Intent:** `email:search`\n\n**Examples:**\n- \"Show me emails from this week\"\n- \"Find emails from Amazon\"\n- \"Get unread emails\"\n- \"Show me emails with attachments\"\n- \"Find emails containing 'invoice'\"\n\n**Expected Response:** List of matching emails with metadata"
+          }
+        },
+        {
+          "name": "Search Emails - Complex Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Find all emails from BigBasket in the last month that contain order confirmations\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Complex email search with multiple criteria.\n\n**Intent:** `email:search`\n\n**Advanced Search Examples:**\n- \"Find emails from BigBasket in the last month containing order confirmations\"\n- \"Show me unread emails from my manager from this week\"\n- \"Get all emails with PDF attachments from accounting\"\n- \"Find emails containing 'meeting' in subject from today\""
+          }
+        },
+        {
+          "name": "Summarize Emails",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Summarize all emails from my team this week\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Summarize emails using AI analysis.\n\n**Intent:** `email:summarize`\n\n**Summary Examples:**\n- \"Summarize all emails from my team this week\"\n- \"Give me a summary of unread emails\"\n- \"Summarize project updates from last month\"\n- \"Create a summary of customer feedback emails\""
+          }
+        },
+        {
+          "name": "Draft Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Draft an email to john@example.com about the quarterly report meeting scheduled for next Tuesday\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Create email drafts using natural language instructions.\n\n**Intent:** `email:draft`\n\n**Draft Examples:**\n- \"Draft an email to john@example.com about the quarterly report\"\n- \"Create a follow-up email for yesterday's meeting\"\n- \"Draft a thank you email to the team\"\n- \"Write an email to schedule a call with the client\""
+          }
+        },
+        {
+          "name": "Send Email (with Confirmation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Send an email to my assistant about today's schedule\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Send emails with automatic confirmation requirement.\n\n**Intent:** `email:send`\n\n**Send Examples:**\n- \"Send an email to my assistant about today's schedule\"\n- \"Email the team about the project update\"\n- \"Send meeting notes to all attendees\"\n- \"Email the client with the proposal\"\n\n**Note:** Sending emails requires user confirmation for security."
+          }
+        },
+        {
+          "name": "Reply to Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Reply to the latest email from Sarah confirming the meeting time\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Reply to existing emails with context awareness.\n\n**Intent:** `email:reply`\n\n**Reply Examples:**\n- \"Reply to the latest email from Sarah confirming the meeting\"\n- \"Reply all to the team email with my feedback\"\n- \"Respond to the client's questions about pricing\"\n- \"Reply to mom's email saying I'll call tonight\""
+          }
+        },
+        {
+          "name": "Forward Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Forward the budget approval email to the finance team\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Forward emails to specified recipients.\n\n**Intent:** `email:forward`\n\n**Forward Examples:**\n- \"Forward the budget approval email to the finance team\"\n- \"Forward yesterday's meeting notes to John\"\n- \"Send the client feedback to the development team\"\n- \"Forward the important announcement to my manager\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 Calendar Operations Examples",
+      "description": "Example requests for calendar operations through the chat interface",
+      "item": [
+        {
+          "name": "List Calendar Events",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Show me my calendar for today\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "List calendar events for specified time periods.\n\n**Intent:** `calendar:list`\n\n**List Examples:**\n- \"Show me my calendar for today\"\n- \"What meetings do I have tomorrow?\"\n- \"Show me next week's schedule\"\n- \"List all meetings with John this month\""
+          }
+        },
+        {
+          "name": "Create Calendar Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a team meeting for tomorrow at 2 PM for 1 hour in conference room A\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Create new calendar events with natural language.\n\n**Intent:** `calendar:create`\n\n**Create Examples:**\n- \"Create a team meeting for tomorrow at 2 PM\"\n- \"Schedule lunch with Sarah on Friday at noon\"\n- \"Add a doctor appointment next Tuesday at 10 AM\"\n- \"Create a recurring weekly standup every Monday at 9 AM\"\n\n**Note:** Creating events requires user confirmation."
+          }
+        },
+        {
+          "name": "Update Calendar Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Move tomorrow's team meeting to 3 PM\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Update existing calendar events.\n\n**Intent:** `calendar:update`\n\n**Update Examples:**\n- \"Move tomorrow's team meeting to 3 PM\"\n- \"Change the client call location to Zoom\"\n- \"Add John and Sarah to the project review meeting\"\n- \"Extend the budget meeting by 30 minutes\""
+          }
+        },
+        {
+          "name": "Delete Calendar Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Cancel the 3 PM meeting today\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Delete/cancel calendar events.\n\n**Intent:** `calendar:delete`\n\n**Delete Examples:**\n- \"Cancel the 3 PM meeting today\"\n- \"Remove the lunch appointment on Friday\"\n- \"Delete all meetings with the old client\"\n- \"Cancel tomorrow's standup\""
+          }
+        },
+        {
+          "name": "Find Available Time",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"When am I free for a 1-hour meeting this week?\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Find available time slots for meetings.\n\n**Intent:** `calendar:find_time`\n\n**Find Time Examples:**\n- \"When am I free for a 1-hour meeting this week?\"\n- \"Find a 30-minute slot tomorrow afternoon\"\n- \"When can I schedule a call with the team next week?\"\n- \"Show me free time between 9 AM and 5 PM on Friday\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "📄 Document Operations Examples",
+      "description": "Example requests for Google Docs operations through the chat interface",
+      "item": [
+        {
+          "name": "Create Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a document with meeting notes from today's standup\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Create new Google Docs documents.\n\n**Intent:** `docs:create`\n\n**Create Examples:**\n- \"Create a document with meeting notes from today's standup\"\n- \"Make a new document for project requirements\"\n- \"Create a document with my email summary\"\n- \"Generate a document with the quarterly report\"\n\n**Note:** Creating documents requires user confirmation."
+          }
+        },
+        {
+          "name": "Update Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Add today's meeting notes to the project document\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Update existing Google Docs documents.\n\n**Intent:** `docs:update`\n\n**Update Examples:**\n- \"Add today's meeting notes to the project document\"\n- \"Update the team roster document with new members\"\n- \"Append the budget analysis to the financial report\"\n- \"Add a new section about security to the handbook\""
+          }
+        },
+        {
+          "name": "Read Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Show me the contents of the project requirements document\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Read content from Google Docs documents.\n\n**Intent:** `docs:read`\n\n**Read Examples:**\n- \"Show me the contents of the project requirements document\"\n- \"Read the latest meeting notes\"\n- \"What's in the team handbook?\"\n- \"Display the quarterly goals document\""
+          }
+        },
+        {
+          "name": "Export Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Export the project proposal as a PDF\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Export Google Docs documents to various formats.\n\n**Intent:** `docs:export`\n\n**Export Examples:**\n- \"Export the project proposal as a PDF\"\n- \"Convert the meeting notes to Word format\"\n- \"Export the handbook as HTML\"\n- \"Download the report as plain text\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Spreadsheet Operations Examples",
+      "description": "Example requests for Google Sheets operations through the chat interface",
+      "item": [
+        {
+          "name": "Create Spreadsheet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Create a spreadsheet to track project expenses\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Create new Google Sheets spreadsheets.\n\n**Intent:** `sheets:create`\n\n**Create Examples:**\n- \"Create a spreadsheet to track project expenses\"\n- \"Make a new sheet for team attendance\"\n- \"Create a budget tracking spreadsheet\"\n- \"Generate a customer contact list spreadsheet\""
+          }
+        },
+        {
+          "name": "Update Spreadsheet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Add this week's expenses to the project budget sheet\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Update existing Google Sheets with new data.\n\n**Intent:** `sheets:update`\n\n**Update Examples:**\n- \"Add this week's expenses to the project budget sheet\"\n- \"Update the team roster with new hire information\"\n- \"Add today's sales numbers to the tracking sheet\"\n- \"Insert the survey responses into the feedback spreadsheet\""
+          }
+        },
+        {
+          "name": "Read Spreadsheet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Show me the data from the expense tracking spreadsheet\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Read data from Google Sheets spreadsheets.\n\n**Intent:** `sheets:read`\n\n**Read Examples:**\n- \"Show me the data from the expense tracking spreadsheet\"\n- \"What's in the customer contact list?\"\n- \"Display the latest sales figures\"\n- \"Read the team performance metrics\""
+          }
+        },
+        {
+          "name": "Analyze Spreadsheet Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Analyze the expense data and show me spending trends\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Perform AI-powered analysis on spreadsheet data.\n\n**Intent:** `sheets:analyze`\n\n**Analysis Examples:**\n- \"Analyze the expense data and show me spending trends\"\n- \"Find patterns in the sales data\"\n- \"Calculate the average response time from support tickets\"\n- \"Identify the top performing products from the sales sheet\""
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎯 Multi-Agent Workflow Examples",
+      "description": "Complex workflows that demonstrate multi-agent coordination",
+      "item": [
+        {
+          "name": "Email Analysis + Document Creation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Find all BigBasket emails from this month, summarize them, create a document, and send it to dad@example.com\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Complex workflow combining email search, AI summarization, document creation, and email sending.\n\n**Workflow Steps:**\n1. Email Agent searches for BigBasket emails\n2. Email Agent summarizes found emails\n3. Docs Agent creates document (requires confirmation)\n4. Email Agent sends document to recipient (requires confirmation)\n\n**Confirmation Points:**\n- Document creation with content preview\n- Email sending with recipient and content preview"
+          }
+        },
+        {
+          "name": "Calendar + Document + Email Integration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Check my calendar for tomorrow, create a meeting agenda document, and send it to all attendees\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Workflow integrating calendar data, document creation, and mass email sending.\n\n**Workflow Steps:**\n1. Calendar Agent lists tomorrow's events\n2. Docs Agent creates agenda document (requires confirmation)\n3. Email Agent drafts emails to all attendees\n4. Email Agent sends emails (requires confirmation)\n\n**Features:**\n- Automatic attendee extraction from calendar events\n- Personalized emails per attendee\n- Document attachment to emails"
+          }
+        },
+        {
+          "name": "Data Analysis + Presentation + Meeting",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Analyze my expense spreadsheet, create a summary presentation, and schedule a meeting to discuss it with my manager\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Advanced workflow combining data analysis, presentation creation, and calendar scheduling.\n\n**Workflow Steps:**\n1. Sheets Agent analyzes expense data\n2. Slides Agent creates presentation (requires confirmation)\n3. Calendar Agent finds available time\n4. Calendar Agent creates meeting (requires confirmation)\n\n**Advanced Features:**\n- AI-powered data analysis and insights\n- Automatic chart and graph generation\n- Intelligent meeting time suggestions\n- Manager contact resolution"
+          }
+        },
+        {
+          "name": "Email Thread + Task Management",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Review the project discussion emails, extract action items, create a tracking spreadsheet, and send task assignments to team members\",\n  \"conversationId\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Sophisticated workflow for project management automation.\n\n**Workflow Steps:**\n1. Email Agent searches for project emails\n2. AI analyzes emails and extracts action items\n3. Sheets Agent creates task tracking spreadsheet (requires confirmation)\n4. Email Agent sends personalized task assignments (requires confirmation)\n\n**AI Capabilities:**\n- Action item extraction from email content\n- Automatic task assignment based on email participants\n- Due date inference from email context\n- Progress tracking setup"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧪 Testing & Utilities",
+      "description": "Utility requests for testing and development purposes",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"ping\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Simple health check to verify API connectivity and basic functionality.\n\n**Expected Response:** Simple acknowledgment message indicating the system is operational."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('API is responding', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Response contains message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('response');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Test User Authentication",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Who am I?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Test user authentication and context retrieval.\n\n**Expected Response:** User information and current context status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('User authenticated successfully', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test('User context available', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.response).to.include('user');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Test Error Handling",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Test request without user identification\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Test error handling for requests missing required fields.\n\n**Expected Response:** 400 Bad Request with appropriate error message."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns appropriate error status', function () {",
+                  "    pm.expect(pm.response.code).to.equal(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message is informative', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('userId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Performance Test - Complex Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Find all emails from the last 3 months, categorize them by sender, create a summary report, and schedule a meeting to review the insights\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat/message",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "message"]
+            },
+            "description": "Performance test using a complex multi-agent workflow.\n\n**Use Case:** Stress testing the system with a resource-intensive operation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Complex query handled within reasonable time', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(30000); // 30 seconds",
+                  "});",
+                  "",
+                  "pm.test('Complex query returns valid response', function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('response');",
+                  "});",
+                  "",
+                  "pm.test('Workflow initiated for complex query', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.workflowId) {",
+                  "        pm.collectionVariables.set('workflowId', jsonData.workflowId);",
+                  "        console.log('Complex workflow initiated:', jsonData.workflowId);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
